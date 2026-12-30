@@ -1,0 +1,18 @@
+# Secrets
+.env
+
+# Logs
+*.log
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Downloaded media
+downloaded/
+
+# Local debug / scratch files (in case you keep any locally)
+debug_page.html
+debug_playwright.png
+notes.txt
+state.json
