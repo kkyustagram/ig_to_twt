@@ -1,0 +1,44 @@
+name: Cross-Post Bot
+
+on:
+  schedule:
+    - cron: '*/30 * * * *' # Every 30 minutes
+  workflow_dispatch:       # Manual run button in Actions tab
+
+permissions:
+  contents: write          # Needed to push updated last_post_id.txt
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run bot
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_ORG_ID: ${{ secrets.BUFFER_ORG_ID }}
+          BUFFER_X_CHANNEL_ID: ${{ secrets.BUFFER_X_CHANNEL_ID }}
+          BUFFER_POST_MODE: addToQueue
+          APIFY_API_URL: ${{ secrets.APIFY_API_URL }}
+          LAST_POST_FILE: last_post_id.txt
+        run: python main_post.py
+
+      - name: Commit updated last_post_id.txt
+        run: |
+          if [ -n "$(git status --porcelain last_post_id.txt)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add last_post_id.txt
+            git commit -m "Update last_post_id.txt"
+            git push
+          fi
