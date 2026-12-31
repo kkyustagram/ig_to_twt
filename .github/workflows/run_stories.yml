@@ -2,9 +2,8 @@ name: Run Instagram Story Bot
 
 on:
   workflow_dispatch:
-  # Uncomment once you're ready to run automatically (adjust frequency for Apify credits)
-  # schedule:
-  #   - cron: "*/30 * * * *"
+  schedule:
+    - cron: "10,40 * * * *" # Every 30 minutes (offset from feed posts)
 
 permissions:
   contents: write
@@ -50,4 +49,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add posted_stories.json
           git commit -m "Update posted_stories.json [skip ci]"
+          git pull --rebase origin main
           git push
