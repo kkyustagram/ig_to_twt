@@ -38,7 +38,7 @@ jobs:
           APIFY_STORY_API_URL: ${{ secrets.APIFY_STORY_API_URL }}
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: |
-          python main_story_2.py
+          python main_story.py
 
       - name: Commit updated posted_stories.json
         run: |
