@@ -2,10 +2,11 @@
 
 import os
 import requests
+from config import APIFY_STORY_API_URL
 
 
 def _build_story_dataset_url() -> str:
-    direct_url = os.environ.get("APIFY_STORY_API_URL", "").strip()
+    direct_url = (os.environ.get("APIFY_STORY_API_URL") or APIFY_STORY_API_URL or "").strip()
     if direct_url:
         return direct_url
 
