@@ -32,6 +32,8 @@ jobs:
           BUFFER_ORG_ID: ${{ secrets.BUFFER_ORG_ID }}
           BUFFER_X_CHANNEL_ID: ${{ secrets.BUFFER_X_CHANNEL_ID }}
           BUFFER_POST_MODE: shareNow
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          APIFY_POST_TASK_ID: ${{ secrets.APIFY_POST_TASK_ID }}
           APIFY_DATASET_ID: ${{ secrets.APIFY_DATASET_ID }}
           LAST_POST_FILE: last_post_id.txt
         run: python main_post.py
