@@ -12,22 +12,16 @@ from utils import format_post_text
 from buffer_publisher import create_post, publish_media_post
 
 DEFAULT_BUFFER_MODE = os.getenv("BUFFER_POST_MODE", "addToQueue").strip() or "addToQueue"
-MAX_IMAGES_PER_POST = 4
+MAX_MEDIA_PER_POST = 20
 
 
 def _split_media_for_buffer(media_paths):
-    """Separate videos from images and cap images at 4 per Buffer/X post."""
-    video_exts = {".mp4", ".mov", ".m4v", ".webm"}
+    """Chunk existing media up to 20 items per post while preserving order."""
     existing = [p for p in media_paths if p and os.path.exists(p) and os.path.getsize(p) > 0]
-    videos = [p for p in existing if os.path.splitext(p)[1].lower() in video_exts]
-    images = [p for p in existing if os.path.splitext(p)[1].lower() not in video_exts]
-
-    batches = []
-    for v in videos:
-        batches.append((True, [v]))
-    for i in range(0, len(images), MAX_IMAGES_PER_POST):
-        batches.append((False, images[i : i + MAX_IMAGES_PER_POST]))
-    return batches
+    return [
+        (False, existing[i : i + MAX_MEDIA_PER_POST])
+        for i in range(0, len(existing), MAX_MEDIA_PER_POST)
+    ]
 
 
 def _publish_buffer_item(text, media_paths=None, mode=None):
@@ -42,7 +36,7 @@ def _publish_buffer_item(text, media_paths=None, mode=None):
 
     last_id = None
     for is_video, batch in batches:
-        files = batch[:1] if is_video else batch
+        files = batch
         post_id = publish_media_post(text=text, file_paths=files, mode=mode)
         logging.info(f"Buffer media post created: {post_id}")
         last_id = post_id

@@ -7,6 +7,7 @@ import requests
 
 GQL_URL = "https://api.buffer.com"
 UPLOAD_URL = "https://uploads.buffer.com/uploads"
+MAX_MEDIA_PER_POST = 20
 
 
 def _api_key() -> str:
@@ -118,17 +119,19 @@ def create_post(
     image_asset_ids: Optional[Iterable[str]] = None,
     video_asset_ids: Optional[Iterable[str]] = None,
     mode: str = "addToQueue",
+    assets_input: Optional[List[dict]] = None,
 ) -> str:
     """Create a post on Buffer and return the created post ID."""
     channel_id = channel_id or os.environ.get("BUFFER_X_CHANNEL_ID", "").strip()
     if not channel_id:
         raise RuntimeError("BUFFER_X_CHANNEL_ID is missing from environment")
 
-    assets_input = []
-    for aid in (image_asset_ids or []):
-        assets_input.append({"image": {"id": aid}})
-    for aid in (video_asset_ids or []):
-        assets_input.append({"video": {"id": aid}})
+    if assets_input is None:
+        assets_input = []
+        for aid in (image_asset_ids or []):
+            assets_input.append({"image": {"id": aid}})
+        for aid in (video_asset_ids or []):
+            assets_input.append({"video": {"id": aid}})
 
     mutation = """
     mutation CreatePost($input: CreatePostInput!) {
@@ -169,28 +172,20 @@ def publish_media_post(
     channel_id: Optional[str] = None,
     org_id: Optional[str] = None,
 ) -> str:
-    """Upload local files (images or a single video) and create a Buffer post."""
+    """Upload local files (up to 20 mixed images/videos) and create a Buffer post."""
     video_exts = {".mp4", ".mov", ".m4v", ".webm"}
-    image_ids: List[str] = []
-    video_ids: List[str] = []
+    assets_input: List[dict] = []
 
-    for path in file_paths:
+    for path in file_paths[:MAX_MEDIA_PER_POST]:
         ext = os.path.splitext(path)[1].lower()
         asset_id = upload_asset(path, org_id=org_id)
         wait_for_asset_ready(asset_id)
-        if ext in video_exts:
-            video_ids.append(asset_id)
-        else:
-            image_ids.append(asset_id)
-
-    # X/Buffer posts generally mix either video or up to 4 images, not both.
-    if video_ids and image_ids:
-        image_ids = []
+        key = "video" if ext in video_exts else "image"
+        assets_input.append({key: {"id": asset_id}})
 
     return create_post(
         text=text,
         channel_id=channel_id,
-        image_asset_ids=image_ids[:4] if image_ids else None,
-        video_asset_ids=video_ids[:1] if video_ids else None,
         mode=mode,
+        assets_input=assets_input or None,
     )
