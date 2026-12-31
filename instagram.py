@@ -72,9 +72,25 @@ def fetch_latest_instagram_post():
         posts = sorted(posts, key=_post_sort_key, reverse=True)
 
         last_id = get_last_posted_id()
+        try:
+            last_id_int = int(last_id)
+        except (ValueError, TypeError):
+            last_id_int = None
+
         for post in posts:
-            if post.get("url") and str(post.get("id")) != last_id and is_valid_post(post):
-                return post
+            post_id = post.get("id")
+            if not post.get("url") or not is_valid_post(post):
+                continue
+            if last_id_int is not None:
+                try:
+                    if int(post_id) <= last_id_int:
+                        continue
+                except (ValueError, TypeError):
+                    if str(post_id) == last_id:
+                        continue
+            elif last_id and str(post_id) == last_id:
+                continue
+            return post
 
         logging.info("No new valid post found.")
         return None
