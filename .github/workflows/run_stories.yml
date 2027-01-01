@@ -3,7 +3,7 @@ name: Run Instagram Story Bot
 on:
   workflow_dispatch:
   schedule:
-    - cron: "10,40 * * * *" # Every 30 minutes (offset from feed posts)
+    - cron: "22 0,3,5,7,9,11,13,16 * * *" # Every 30 minutes (offset from feed posts)
 
 permissions:
   contents: write
