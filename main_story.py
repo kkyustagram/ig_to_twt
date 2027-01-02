@@ -35,7 +35,7 @@ def _format_story_date(ts) -> str:
 
 
 def _publish_story_via_buffer(story: dict, local_path: str) -> bool:
-    username = (story.get("username") or os.environ.get("INSTAGRAM_USERNAME", "nmixx_official")).strip()
+    username = (story.get("username") or os.environ.get("INSTAGRAM_USERNAME", "kyujiing.s2")).strip()
     date_str = _format_story_date(story.get("timestamp"))
 
     text = f"[{date_str}] {username} Instagram Story Update\n\n#NMIXX #엔믹스\n#KYUJIN #규진"
@@ -50,7 +50,7 @@ def _publish_story_via_buffer(story: dict, local_path: str) -> bool:
 def run_story_flow():
     logging.info("📸 Checking for new Instagram stories...")
 
-    username = os.environ.get("INSTAGRAM_USERNAME") or "nmixx_official"
+    username = os.environ.get("INSTAGRAM_USERNAME") or "kyujiing.s2"
 
     try:
         uid = get_user_id(username)
