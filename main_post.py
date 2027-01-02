@@ -5,6 +5,7 @@ from logger import configure_logging
 from instagram import fetch_latest_instagram_post, extract_media, is_valid_post, extract_shortcode
 from twitter import post_media_thread
 from media_handler import group_media, download_media
+from profile_pic import check_and_post_profile_pic
 
 configure_logging()
 
@@ -12,6 +13,9 @@ BUFFER_POST_MODE = os.getenv("BUFFER_POST_MODE", "addToQueue").strip() or "addTo
 
 
 def run_post_flow():
+    logging.info("Checking for profile picture updates…")
+    check_and_post_profile_pic(mode=BUFFER_POST_MODE)
+
     logging.info("🔎 Checking for new Instagram posts…")
     post = fetch_latest_instagram_post()
 
