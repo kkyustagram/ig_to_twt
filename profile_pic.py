@@ -12,6 +12,22 @@ AVATAR_HASH_FILE = "last_avatar_hash.txt"
 AVATAR_TEMP_PATH = "downloaded/profile_pic.jpg"
 
 
+def _profile_dataset_url() -> str:
+    explicit_url = (os.getenv("APIFY_PROFILE_API_URL") or "").strip()
+    if explicit_url:
+        return explicit_url
+
+    token = (os.getenv("APIFY_TOKEN") or "").strip()
+    task_id = (os.getenv("APIFY_PROFILE_TASK_ID") or "").strip()
+    if token and task_id:
+        return (
+            f"https://api.apify.com/v2/actor-tasks/{task_id}"
+            f"/runs/last/dataset/items?status=SUCCEEDED&token={token}"
+        )
+
+    return APIFY_API_URL or ""
+
+
 def _get_saved_hash() -> str:
     try:
         with open(AVATAR_HASH_FILE, "r", encoding="utf-8") as f:
@@ -26,11 +42,12 @@ def _save_hash(digest: str) -> None:
 
 
 def check_and_post_profile_pic(mode: str = "addToQueue") -> bool:
-    if not APIFY_API_URL:
+    dataset_url = _profile_dataset_url()
+    if not dataset_url:
         return False
 
     try:
-        resp = requests.get(APIFY_API_URL, timeout=15)
+        resp = requests.get(dataset_url, timeout=15)
         resp.raise_for_status()
         rows = resp.json()
     except Exception as e:
@@ -43,18 +60,27 @@ def check_and_post_profile_pic(mode: str = "addToQueue") -> bool:
     for row in rows:
         if not isinstance(row, dict):
             continue
-        url = (row.get("ownerProfilePicUrl") or "").strip()
+        url = (
+            row.get("profilePicUrlHD")
+            or row.get("profilePicUrl")
+            or row.get("ownerProfilePicUrl")
+            or ""
+        ).strip()
         if url:
             pic_url = url
-            username = (row.get("ownerUsername") or username).strip()
+            username = (
+                row.get("username")
+                or row.get("ownerUsername")
+                or username
+            ).strip()
             break
 
     if not pic_url:
-        logging.info("No ownerProfilePicUrl found in dataset.")
+        logging.info("No profilePicUrlHD / profilePicUrl found in dataset.")
         return False
 
     try:
-        img_resp = requests.get(pic_url, timeout=15)
+        img_resp = requests.get(pic_url, timeout=20)
         img_resp.raise_for_status()
         content_type = img_resp.headers.get("Content-Type", "")
         img_bytes = img_resp.content
@@ -89,7 +115,7 @@ def check_and_post_profile_pic(mode: str = "addToQueue") -> bool:
     post_id = publish_media_post(text=text[:280], file_paths=[AVATAR_TEMP_PATH], mode=mode)
     if post_id:
         _save_hash(new_hash)
-        logging.info(f"Updated profile picture posted (hash: {new_hash[:8]}...).")
+        logging.info(f"Updated HD profile picture posted (hash: {new_hash[:8]}...).")
         return True
 
     return False
