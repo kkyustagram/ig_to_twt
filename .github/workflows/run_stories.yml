@@ -28,7 +28,7 @@ jobs:
 
       - name: Run story bot
         env:
-          INSTAGRAM_USERNAME: "nmixx_official" # Change to kyujiing.s2 on Jan 1
+          INSTAGRAM_USERNAME: "kyujiing.s2"
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_ORG_ID: ${{ secrets.BUFFER_ORG_ID }}
           BUFFER_X_CHANNEL_ID: ${{ secrets.BUFFER_X_CHANNEL_ID }}
