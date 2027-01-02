@@ -6,7 +6,7 @@ on:
   workflow_dispatch:       # Manual run button in Actions tab
 
 permissions:
-  contents: write          # Needed to push updated last_post_id.txt
+  contents: write          # Needed to push updated last_post_id.txt and last_avatar_hash.txt
 
 jobs:
   post:
@@ -17,8 +17,8 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.13'
-          cache: 'pip'
+          python-version: "3.13"
+          cache: "pip"
 
       - name: Install dependencies
         run: pip install -r requirements.txt
@@ -28,6 +28,7 @@ jobs:
 
       - name: Run bot
         env:
+          INSTAGRAM_USERNAME: "kyujiing.s2"
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_ORG_ID: ${{ secrets.BUFFER_ORG_ID }}
           BUFFER_X_CHANNEL_ID: ${{ secrets.BUFFER_X_CHANNEL_ID }}
@@ -38,13 +39,13 @@ jobs:
           LAST_POST_FILE: last_post_id.txt
         run: python main_post.py
 
-      - name: Commit updated last_post_id.txt
+      - name: Commit updated state files
         run: |
-          if [ -n "$(git status --porcelain last_post_id.txt)" ]; then
+          if [ -n "$(git status --porcelain last_post_id.txt last_avatar_hash.txt)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add last_post_id.txt
-            git commit -m "Update last_post_id.txt [skip ci]"
+            git add last_post_id.txt last_avatar_hash.txt
+            git commit -m "Update state files [skip ci]"
             git pull --rebase origin main
             git push
           fi
